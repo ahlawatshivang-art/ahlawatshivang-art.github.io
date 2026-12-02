@@ -37,21 +37,164 @@
          inside <div class="thumb"> with <img src="assets/images/your-file.jpg" alt="...">
          Status badge: class="status" (In Progress) or class="status done" (Completed). -->
 
-    <article class="card project reveal">
-      <div class="thumb">Image coming soon</div>
-      <div>
-        <h2> ECE Discovery Project: 2nd Order Butterworth Low Pass Filter <span class="status">In Progress</span></h2>
-        <p class="meta">Georgia Tech · Aug 2026 – Present</p>
-        <p>
-          I will finish this section following the completion of my ECE 1100 Discovery Project
+    <!-- ===================================================================
+         FEATURED PROJECT: Sallen-Key Low-Pass Filter (ECE 1100 Discovery Project)
+         Each numbered part is a <section class="case-section">. Copy one to add a part,
+         or delete one to remove it. Click-to-enlarge: each image is wrapped in a link.
+         =================================================================== -->
+    <article class="card case reveal" id="sallen-key">
+
+      <header class="case-head">
+        <p class="eyebrow">ECE 1100 Discovery Project</p>
+        <h2>Second-Order Butterworth Sallen-Key Low-Pass Filter <span class="status done">Completed</span></h2>
+        <p class="meta">Georgia Tech · Fall 2026</p>
+        <p class="lead">
+          After enjoying ECE 2040 and ECE 2026, I wanted a project centered on filter design. I derived the
+          transfer function of a Sallen-Key low-pass filter by hand, designed it for a Butterworth response with a
+          1592&nbsp;Hz cutoff, verified it in LTspice, and built it on a breadboard around a TL082 op-amp.
         </p>
         <ul class="tags">
           <li>Analog Electronics</li>
           <li>Circuit Analysis</li>
-          <li>Circuit Testing & Validation</li>
           <li>Active Filter Design</li>
+          <li>LTspice</li>
+          <li>TL082 Op-Amp</li>
         </ul>
-      </div>
+      </header>
+
+      <!-- Key numbers -->
+      <ul class="stats">
+        <li><span class="stat-value">1592 Hz</span><span class="stat-label">Design cutoff frequency</span></li>
+        <li><span class="stat-value">1.60 kHz</span><span class="stat-label">Simulated cutoff (−3.06 dB)</span></li>
+        <li><span class="stat-value">Q = 0.707</span><span class="stat-label">Butterworth quality factor</span></li>
+        <li><span class="stat-value">≈1624 Hz</span><span class="stat-label">Expected cutoff, as built</span></li>
+      </ul>
+
+      <!-- 1. CIRCUIT ANALYSIS -->
+      <section class="case-section">
+        <h3><span class="num">01</span>Circuit Analysis</h3>
+        <div class="split wide-left">
+          <div>
+            <p>
+              I did the circuit analysis myself to apply what I learned in ECE 2040. Assuming an ideal op-amp,
+              I used nodal analysis of AC circuits to find the transfer function, then compared it to the standard
+              second-order form to get the natural frequency and quality factor in terms of the resistors and capacitors.
+            </p>
+            <div class="eq">
+              <div><span class="label">Transfer function</span>
+                H(jω) = <span class="frac"><span>1</span><span>1 − ω²R₁R₂C₁C₂ + jωC₁(R₁ + R₂)</span></span>
+              </div>
+              <div><span class="label">Natural frequency</span>
+                ω₀ = <span class="frac"><span>1</span><span>√(R₁R₂C₁C₂)</span></span>
+              </div>
+              <div><span class="label">Quality factor</span>
+                Q = <span class="frac"><span>√(R₁R₂C₁C₂)</span><span>C₁(R₁ + R₂)</span></span>
+              </div>
+            </div>
+            <p class="muted" style="font-size:.9rem;">C₁ is the grounded capacitor and C₂ is the feedback capacitor.</p>
+          </div>
+          <figure>
+            <a href="assets/Sallen-Key-Circuit-Analysis.pdf" target="_blank" rel="noopener">
+              <img src="assets/images/sallen-key-analysis.jpg" alt="First page of handwritten circuit analysis deriving the Sallen-Key transfer function" loading="lazy">
+            </a>
+            <figcaption>Hand-derived analysis, page 1 of 3. Click to open the full document.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <!-- 2. FILTER DESIGN -->
+      <section class="case-section">
+        <h3><span class="num">02</span>Filter Design</h3>
+        <p>
+          The design centered on choosing a cutoff frequency and components that would be available in the
+          HIVE makerspace.
+        </p>
+        <ol>
+          <li><strong>Equal resistors.</strong> Setting R₁ = R₂ = R simplifies the capacitor math, giving Q = ½√(C₂/C₁).</li>
+          <li><strong>Butterworth response.</strong> Q = 1/√2 ≈ 0.707 gives a maximally flat passband and puts the natural frequency at the cutoff frequency, which requires C₂ = 2C₁.</li>
+          <li><strong>Standard parts.</strong> I picked C₁ = 10&nbsp;nF and C₂ = 20&nbsp;nF, then solved for R at a 1592&nbsp;Hz cutoff (ω₀ = 10⁴&nbsp;rad/s), giving R ≈ 7.07&nbsp;kΩ.</li>
+        </ol>
+        <table class="parts">
+          <thead><tr><th>Component</th><th>Ideal design</th><th>As built</th></tr></thead>
+          <tbody>
+            <tr><td>R₁</td><td>7.07 kΩ</td><td>6.67 kΩ (10 kΩ + 10 kΩ in parallel with 10 kΩ)</td></tr>
+            <tr><td>R₂</td><td>7.07 kΩ</td><td>7.2 kΩ (6.2 kΩ + 1 kΩ in series)</td></tr>
+            <tr><td>C₁ (grounded)</td><td>10 nF</td><td>10 nF</td></tr>
+            <tr><td>C₂ (feedback)</td><td>20 nF</td><td>20 nF</td></tr>
+            <tr><td>Op-amp</td><td>TL082</td><td>TL082</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- 3. SIMULATION -->
+      <section class="case-section">
+        <h3><span class="num">03</span>LTspice Simulation</h3>
+        <div class="split">
+          <div>
+            <p>
+              Before building, I simulated the circuit in LTspice with ±15&nbsp;V supplies and a 1&nbsp;V AC sweep from
+              10&nbsp;Hz to 100&nbsp;kHz to check its magnitude response.
+            </p>
+            <p>
+              The plot shows the expected flat passband and a −3.06&nbsp;dB point at about 1.599&nbsp;kHz, with a
+              phase of −90° there, as expected for a second-order low-pass filter at its cutoff. The simulation
+              confirmed the design before I moved to hardware.
+            </p>
+          </div>
+          <figure>
+            <a href="assets/images/sallen-key-ltspice.jpg" target="_blank" rel="noopener">
+              <img src="assets/images/sallen-key-ltspice.jpg" alt="LTspice schematic and Bode plot showing a cutoff of about 1.6 kHz" loading="lazy">
+            </a>
+            <figcaption>LTspice schematic and frequency response. The cursor marks −3.06 dB at 1.5999 kHz.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <!-- 4. IMPLEMENTATION -->
+      <section class="case-section">
+        <h3><span class="num">04</span>Implementation</h3>
+        <div class="split">
+          <div>
+            <p>
+              I built the circuit on a breadboard with the TL082, using the datasheet pin layout to place
+              components correctly.
+            </p>
+            <p>
+              With a limited parts selection, I built each resistor from combinations of standard values
+              (see the table above). Those substitutions shift the expected quality factor to 0.7066 and the
+              expected cutoff frequency to about 1624&nbsp;Hz, still very close to a true Butterworth response.
+            </p>
+          </div>
+          <div class="figure-stack">
+            <figure>
+              <a href="assets/images/sallen-key-breadboard.jpg" target="_blank" rel="noopener">
+                <img src="assets/images/sallen-key-breadboard.jpg" alt="Sallen-Key filter built on a breadboard with jumper wires" loading="lazy">
+              </a>
+              <figcaption>The finished breadboard circuit.</figcaption>
+            </figure>
+            <figure>
+              <a href="assets/images/tl082-pinout.jpg" target="_blank" rel="noopener">
+                <img src="assets/images/tl082-pinout.jpg" alt="TL082 op-amp pin layout diagram" loading="lazy">
+              </a>
+              <figcaption>TL082 pin layout used for wiring. Source: Texas Instruments TL082 datasheet.</figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. NEXT STEPS -->
+      <section class="case-section">
+        <h3><span class="num">05</span>Limitations &amp; Next Steps</h3>
+        <p>
+          I wasn't able to set up the NI myDAQ in time to test the board. The next step is to measure the output
+          and verify a flat Butterworth passband with a cutoff near 1624&nbsp;Hz.
+        </p>
+        <div class="btn-row">
+          <a class="btn" href="assets/Sallen-Key-Circuit-Analysis.pdf" target="_blank" rel="noopener">View Circuit Analysis (PDF)</a>
+          <a class="btn ghost" href="assets/Sallen-Key-LTspice.asc" download>Download LTspice File</a>
+        </div>
+      </section>
+
     </article>
 
     <article class="card project reveal">
